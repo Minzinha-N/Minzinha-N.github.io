@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Percy Jackson e os Olimpianos</title>
+
+    <!-- Fontes (precisam de internet; sem ela o site usa Times New Roman) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- =====================================================
+         ORNAMENTOS SVG REUTILIZÁVEIS (não aparecem sozinhos)
+    ====================================================== -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <!-- Canto barroco das molduras -->
+            <symbol id="canto" viewBox="0 0 100 100">
+                <path d="M4 96 V44 Q4 4 44 4 H96" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <path d="M12 96 V48 Q12 12 48 12 H96" fill="none" stroke="currentColor" stroke-width="1"/>
+                <path d="M22 70 C22 40 40 22 70 22" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M70 22 C80 22 84 30 80 35 C76 40 68 37 70 31" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M22 70 C22 80 30 84 35 80 C40 76 37 68 31 70" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="30" cy="30" r="9" fill="none" stroke="currentColor" stroke-width="1"/>
+                <circle cx="30" cy="30" r="4.5" fill="currentColor"/>
+                <path d="M37 37 Q50 41 58 58 Q41 50 37 37 Z" fill="currentColor"/>
+            </symbol>
+
+            <!-- Divisor ornamental -->
+            <symbol id="divisor" viewBox="0 0 400 40">
+                <path d="M14 20 H150 M250 20 H386" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="10" cy="20" r="3" fill="currentColor"/>
+                <circle cx="390" cy="20" r="3" fill="currentColor"/>
+                <circle cx="152" cy="20" r="2.5" fill="currentColor"/>
+                <circle cx="248" cy="20" r="2.5" fill="currentColor"/>
+                <path d="M200 5 L215 20 L200 35 L185 20 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M200 13 L207 20 L200 27 L193 20 Z" fill="currentColor"/>
+                <g fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M185 20 C175 20 172 10 164 12 C156 14 158 24 166 22"/>
+                    <path d="M185 20 C175 20 172 30 164 28 C156 26 158 16 166 18"/>
+                    <path d="M215 20 C225 20 228 10 236 12 C244 14 242 24 234 22"/>
+                    <path d="M215 20 C225 20 228 30 236 28 C244 26 242 16 234 18"/>
+                </g>
+            </symbol>
+
+            <!-- Raio de Zeus (usado no título interativo) -->
+            <symbol id="raio" viewBox="0 0 60 160">
+                <path d="M38 0 L6 88 H28 L14 160 L56 62 H33 L50 0 Z"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- Camadas de fundo -->
+    <div class="fundo-pagina" aria-hidden="true"></div>
+    <canvas id="particulas" aria-hidden="true"></canvas>
+    <div class="barra-progresso" id="barra-progresso" aria-hidden="true"></div>
+
+
+    <!-- =====================================================
+         MENU LATERAL
+    ====================================================== -->
+    <button class="botao-menu" id="botao-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">
+        <span></span><span></span><span></span>
+    </button>
+
+    <nav class="menu-lateral" id="menu-lateral" aria-label="Menu principal">
+        <div class="menu-cabecalho">
+            <span class="menu-simbolo">Ψ</span>
+            <p>Mapa do Olimpo</p>
+            <svg class="divisor"><use href="#divisor"/></svg>
+        </div>
+
+        <ul>
+            <li style="--i:0"><a href="#inicio" class="menu-link"><span class="num">I</span> Início</a></li>
+            <li style="--i:1"><a href="#sinopse" class="menu-link"><span class="num">II</span> Sinopse</a></li>
+            <li style="--i:2"><a href="#personagens" class="menu-link"><span class="num">III</span> Personagens</a></li>
+            <li style="--i:3"><a href="#cenarios" class="menu-link"><span class="num">IV</span> Cenários</a></li>
+            <li style="--i:4"><a href="#autor" class="menu-link"><span class="num">V</span> O Autor</a></li>
+        </ul>
+
+        <button class="botao-dourado" id="abrir-painel-menu">Personalizar o site</button>
+    </nav>
+    <div class="menu-sombra" id="menu-sombra"></div>
+
+
+    <!-- =====================================================
+         I. TOPO / TÍTULO INTERATIVO
+    ====================================================== -->
+    <header id="inicio" class="topo">
+        <div class="topo-fundo"></div>
+        <div class="topo-luz"></div>
+        <div class="topo-vinheta"></div>
+
+        <!-- Anel com escrita grega girando atrás do título -->
+        <svg class="anel-grego" viewBox="0 0 500 500" aria-hidden="true">
+            <defs>
+                <path id="circulo-texto" d="M250,250 m-205,0 a205,205 0 1,1 410,0 a205,205 0 1,1 -410,0"/>
+            </defs>
+            <circle cx="250" cy="250" r="228" class="anel-linha"/>
+            <circle cx="250" cy="250" r="182" class="anel-linha"/>
+            <text>
+                <textPath href="#circulo-texto" textLength="1280" lengthAdjust="spacing">
+                    ΠΕΡΣΕΥΣ · ΗΜΙΘΕΟΙ · ΟΛΥΜΠΟΣ · ΠΟΣΕΙΔΩΝ · ΑΘΗΝΑ · ΚΡΟΝΟΣ · ΔΙΑΣ ·
+                </textPath>
+            </text>
+        </svg>
+        <div class="anel-tracejado" aria-hidden="true"></div>
+
+        <div class="titulo-area" id="titulo-area">
+            <p class="titulo-pre">Uma saga de semideuses</p>
+
+            <!-- Troque o texto aqui para mudar o título -->
+            <h1 class="titulo" id="titulo" tabindex="0">Percy Jackson</h1>
+
+            <p class="titulo-sub">e os Olimpianos</p>
+            <svg class="divisor"><use href="#divisor"/></svg>
+            <p class="titulo-dica">Passe o mouse sobre as letras e clique para invocar Zeus</p>
+        </div>
+
+        <a href="#sinopse" class="seta-descer">
+            Iniciar a jornada
+            <span aria-hidden="true">⌄</span>
+        </a>
+
+        <div class="flash-raio" id="flash-raio" aria-hidden="true"></div>
+    </header>
+
+    <div class="faixa-grega" aria-hidden="true"></div>
+
+
+    <main>
+
+        <!-- =====================================================
+             II. SINOPSE
+        ====================================================== -->
+        <section id="sinopse" class="secao">
+
+            <div class="secao-cabecalho revelar">
+                <p class="secao-num">Capítulo II</p>
+                <h2 class="secao-titulo">Sinopse</h2>
+                <svg class="divisor"><use href="#divisor"/></svg>
+            </div>
+
+            <div class="sinopse-grade">
+
+                <article class="moldura-barroca sinopse-texto revelar">
+                    <svg class="canto c1"><use href="#canto"/></svg>
+                    <svg class="canto c2"><use href="#canto"/></svg>
+                    <svg class="canto c3"><use href="#canto"/></svg>
+                    <svg class="canto c4"><use href="#canto"/></svg>
+
+                    <p class="capitular">
+                        Percy Jackson sempre achou que era um problema ambulante: disléxico, hiperativo e
+                        expulso de uma escola atrás da outra. Tudo muda quando, durante uma excursão a um
+                        museu em Nova York, sua professora de matemática se transforma em um monstro alado
+                        e tenta matá-lo.
+                    </p>
+                    <p>
+                        Pouco depois, ele descobre a verdade que sua mãe escondeu por doze anos: os deuses
+                        gregos estão vivos, acompanharam a civilização ocidental até os Estados Unidos e
+                        continuam tendo filhos com mortais. Percy é um desses filhos, um semideus, e seu pai
+                        é ninguém menos que Poseidon, o senhor dos mares.
+                    </p>
+                    <p>
+                        No Acampamento Meio-Sangue, o único refúgio seguro para jovens como ele, Percy é
+                        acusado de roubar o raio-mestre de Zeus. Com poucos dias até o solstício de verão,
+                        parte em missão com Annabeth, filha de Atena, e o sátiro Grover para encontrar o
+                        verdadeiro ladrão e descer ao Mundo Inferior antes que uma guerra entre os deuses
+                        destrua o mundo.
+                    </p>
+                    <p>
+                        Ao longo de cinco livros, a ameaça cresce: o titã Cronos está se reerguendo, e uma
+                        antiga profecia coloca Percy no centro do destino do Olimpo.
+                    </p>
+                </article>
+
+                <aside class="livros moldura-barroca revelar">
+                    <h3>A saga original</h3>
+                    <ol>
+                        <li><span class="ano">2005</span><b>O Ladrão de Raios</b></li>
+                        <li><span class="ano">2006</span><b>O Mar de Monstros</b></li>
+                        <li><span class="ano">2007</span><b>A Maldição do Titã</b></li>
+                        <li><span class="ano">2008</span><b>A Batalha do Labirinto</b></li>
+                        <li><span class="ano">2009</span><b>O Último Olimpiano</b></li>
+                    </ol>
+                </aside>
+
+            </div>
+        </section>
+
+        <div class="faixa-grega" aria-hidden="true"></div>
+
+
+        <!-- =====================================================
+             III. PERSONAGENS
+             Para trocar a foto: coloque a imagem na pasta "imagens"
+             com o mesmo nome do src, ou use o Modo Edição do painel.
+             As histórias dos flashcards ficam no script.js.
+        ====================================================== -->
+        <section id="personagens" class="secao">
+
+            <div class="secao-cabecalho revelar">
+                <p class="secao-num">Capítulo III</p>
+                <h2 class="secao-titulo">Personagens</h2>
+                <svg class="divisor"><use href="#divisor"/></svg>
+                <p class="secao-intro">Clique em um semideus para revelar seus flashcards</p>
+            </div>
+
+            <div class="grade-personagens">
+
+                <button class="personagem revelar" data-personagem="percy">
+                    <span class="medalhao" data-simbolo="P">
+                        <span class="anel"></span>
+                        <img src="imagens/percy.jpg" alt="Percy Jackson" data-editavel="percy">
+                    </span>
+                    <span class="personagem-nome">Percy Jackson</span>
+                    <span class="personagem-filiacao">Filho de Poseidon</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+                <button class="personagem revelar" data-personagem="annabeth">
+                    <span class="medalhao" data-simbolo="A">
+                        <span class="anel"></span>
+                        <img src="imagens/annabeth.jpg" alt="Annabeth Chase" data-editavel="annabeth">
+                    </span>
+                    <span class="personagem-nome">Annabeth Chase</span>
+                    <span class="personagem-filiacao">Filha de Atena</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+                <button class="personagem revelar" data-personagem="grover">
+                    <span class="medalhao" data-simbolo="G">
+                        <span class="anel"></span>
+                        <img src="imagens/grover.jpg" alt="Grover Underwood" data-editavel="grover">
+                    </span>
+                    <span class="personagem-nome">Grover Underwood</span>
+                    <span class="personagem-filiacao">Sátiro protetor</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+                <button class="personagem revelar" data-personagem="luke">
+                    <span class="medalhao" data-simbolo="L">
+                        <span class="anel"></span>
+                        <img src="imagens/luke.jpg" alt="Luke Castellan" data-editavel="luke">
+                    </span>
+                    <span class="personagem-nome">Luke Castellan</span>
+                    <span class="personagem-filiacao">Filho de Hermes</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+                <button class="personagem revelar" data-personagem="thalia">
+                    <span class="medalhao" data-simbolo="T">
+                        <span class="anel"></span>
+                        <img src="imagens/thalia.jpg" alt="Thalia Grace" data-editavel="thalia">
+                    </span>
+                    <span class="personagem-nome">Thalia Grace</span>
+                    <span class="personagem-filiacao">Filha de Zeus</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+                <button class="personagem revelar" data-personagem="nico">
+                    <span class="medalhao" data-simbolo="N">
+                        <span class="anel"></span>
+                        <img src="imagens/nico.jpg" alt="Nico di Angelo" data-editavel="nico">
+                    </span>
+                    <span class="personagem-nome">Nico di Angelo</span>
+                    <span class="personagem-filiacao">Filho de Hades</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+                <button class="personagem revelar" data-personagem="quiron">
+                    <span class="medalhao" data-simbolo="Q">
+                        <span class="anel"></span>
+                        <img src="imagens/quiron.jpg" alt="Quíron" data-editavel="quiron">
+                    </span>
+                    <span class="personagem-nome">Quíron</span>
+                    <span class="personagem-filiacao">Centauro e mentor</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+                <button class="personagem revelar" data-personagem="tyson">
+                    <span class="medalhao" data-simbolo="T">
+                        <span class="anel"></span>
+                        <img src="imagens/tyson.jpg" alt="Tyson" data-editavel="tyson">
+                    </span>
+                    <span class="personagem-nome">Tyson</span>
+                    <span class="personagem-filiacao">Ciclope, filho de Poseidon</span>
+                    <span class="personagem-dica">Ver flashcards</span>
+                </button>
+
+            </div>
+        </section>
+
+        <div class="faixa-grega" aria-hidden="true"></div>
+
+
+        <!-- =====================================================
+             IV. GALERIA DE CENÁRIOS
+        ====================================================== -->
+        <section id="cenarios" class="secao">
+
+            <div class="secao-cabecalho revelar">
+                <p class="secao-num">Capítulo IV</p>
+                <h2 class="secao-titulo">Cenários</h2>
+                <svg class="divisor"><use href="#divisor"/></svg>
+                <p class="secao-intro">Os lugares onde a lenda aconteceu</p>
+            </div>
+
+            <div class="galeria">
+
+                <figure class="cenario revelar">
+                    <div class="cenario-imagem" data-simbolo="I">
+                        <img src="imagens/acampamento.jpg" alt="Acampamento Meio-Sangue" data-editavel="acampamento">
+                    </div>
+                    <figcaption>
+                        <span class="cenario-livro">Toda a saga</span>
+                        <h3>Acampamento Meio-Sangue</h3>
+                        <p class="cenario-local">Long Island, Nova York</p>
+                        <p>Protegido por uma barreira mágica, é o único lugar seguro para semideuses. Logo ao chegar,
+                            Percy enfrenta o Minotauro na colina da fronteira; depois vêm os treinos, os chalés de cada
+                            deus e as disputas de captura à bandeira.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="cenario revelar">
+                    <div class="cenario-imagem" data-simbolo="II">
+                        <img src="imagens/olimpo.jpg" alt="Monte Olimpo" data-editavel="olimpo">
+                    </div>
+                    <figcaption>
+                        <span class="cenario-livro">O Ladrão de Raios · O Último Olimpiano</span>
+                        <h3>Monte Olimpo</h3>
+                        <p class="cenario-local">600º andar do Empire State Building</p>
+                        <p>O palácio dos deuses flutua sobre Manhattan e é alcançado por um elevador secreto. É ali que
+                            Percy devolve o raio-mestre e onde se decide a batalha final contra Cronos.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="cenario revelar">
+                    <div class="cenario-imagem" data-simbolo="III">
+                        <img src="imagens/mundo-inferior.jpg" alt="Mundo Inferior" data-editavel="mundo-inferior">
+                    </div>
+                    <figcaption>
+                        <span class="cenario-livro">O Ladrão de Raios</span>
+                        <h3>Mundo Inferior</h3>
+                        <p class="cenario-local">Entrada secreta em Los Angeles</p>
+                        <p>Para chegar ao palácio de Hades, o trio atravessa o rio Estige na barca de Caronte, passa
+                            por Cérbero e cruza os Campos de Asfódelos, onde as almas vagam sem rumo.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="cenario revelar">
+                    <div class="cenario-imagem" data-simbolo="IV">
+                        <img src="imagens/cassino-lotus.jpg" alt="Cassino Lótus" data-editavel="cassino">
+                    </div>
+                    <figcaption>
+                        <span class="cenario-livro">O Ladrão de Raios</span>
+                        <h3>Cassino Lótus</h3>
+                        <p class="cenario-local">Las Vegas, Nevada</p>
+                        <p>Um paraíso de jogos e diversão onde o tempo quase para. Quem prova as flores de lótus esquece
+                            a própria missão, e os heróis perdem dias ali sem perceber.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="cenario revelar">
+                    <div class="cenario-imagem" data-simbolo="V">
+                        <img src="imagens/mar-de-monstros.jpg" alt="Mar de Monstros" data-editavel="mar">
+                    </div>
+                    <figcaption>
+                        <span class="cenario-livro">O Mar de Monstros</span>
+                        <h3>Mar de Monstros</h3>
+                        <p class="cenario-local">Triângulo das Bermudas</p>
+                        <p>Em busca do Velocino de Ouro, Percy e Annabeth enfrentam Cila e Caríbdis, resistem ao canto
+                            das sereias e chegam à ilha do ciclope Polifemo.</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="cenario revelar">
+                    <div class="cenario-imagem" data-simbolo="VI">
+                        <img src="imagens/labirinto.jpg" alt="Labirinto de Dédalo" data-editavel="labirinto">
+                    </div>
+                    <figcaption>
+                        <span class="cenario-livro">A Batalha do Labirinto</span>
+                        <h3>Labirinto de Dédalo</h3>
+                        <p class="cenario-local">Sob os Estados Unidos</p>
+                        <p>Um labirinto vivo, que muda de forma e se espalha por baixo de todo o país. Luke planeja usá-lo
+                            para invadir o acampamento, e Annabeth precisa guiar a missão em seus corredores.</p>
+                    </figcaption>
+                </figure>
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- =====================================================
+         V. RODAPÉ / AUTOR
+    ====================================================== -->
+    <footer id="autor" class="rodape">
+        <div class="faixa-grega" aria-hidden="true"></div>
+
+        <div class="rodape-grade">
+
+            <div class="rodape-autor revelar">
+                <div class="autor-retrato" data-simbolo="R">
+                    <img src="imagens/rick-riordan.jpg" alt="Rick Riordan" data-editavel="autor">
+                </div>
+                <div>
+                    <p class="secao-num">Capítulo V · O Autor</p>
+                    <h2>Rick Riordan</h2>
+                    <p>
+                        Nascido em 5 de junho de 1964, em San Antonio, no Texas, Rick Riordan foi professor de inglês
+                        e história por muitos anos antes de se dedicar à escrita. Percy Jackson nasceu das histórias
+                        que ele inventava para o filho Haley, que, como Percy, tem TDAH e dislexia.
+                    </p>
+                    <p>
+                        <em>O Ladrão de Raios</em> chegou às livrarias em 2005 e transformou a saga em um fenômeno
+                        mundial. No Brasil, os livros são publicados pela Intrínseca. A história já ganhou dois filmes
+                        (2010 e 2013) e uma série no Disney+, lançada em 2023.
+                    </p>
+                </div>
+            </div>
+
+            <div class="rodape-coluna revelar">
+                <h3>Outras sagas</h3>
+                <ul>
+                    <li>Os Heróis do Olimpo</li>
+                    <li>As Crônicas dos Kane</li>
+                    <li>Magnus Chase e os Deuses de Asgard</li>
+                    <li>As Provações de Apolo</li>
+                </ul>
+            </div>
+
+            <div class="rodape-coluna revelar">
+                <h3>Navegue</h3>
+                <ul>
+                    <li><a href="#inicio">Início</a></li>
+                    <li><a href="#sinopse">Sinopse</a></li>
+                    <li><a href="#personagens">Personagens</a></li>
+                    <li><a href="#cenarios">Cenários</a></li>
+                </ul>
+                <button class="botao-dourado" id="abrir-painel-rodape">Personalizar o site</button>
+            </div>
+
+        </div>
+
+        <div class="rodape-final">
+            <svg class="divisor"><use href="#divisor"/></svg>
+            <p>Fã-site feito para fins educacionais · <em>Percy Jackson e os Olimpianos</em> © Rick Riordan</p>
+        </div>
+    </footer>
+
+
+    <!-- =====================================================
+         PAINEL DE PERSONALIZAÇÃO
+    ====================================================== -->
+    <button class="botao-painel" id="botao-painel" aria-label="Personalizar cores e imagens" aria-controls="painel">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z"/>
+        </svg>
+    </button>
+
+    <aside class="painel" id="painel" aria-label="Personalização" aria-hidden="true">
+        <header class="painel-topo">
+            <div>
+                <h3>Oráculo de Delfos</h3>
+                <p>Personalize o seu Olimpo</p>
+            </div>
+            <button class="botao-fechar" id="fechar-painel" aria-label="Fechar painel">×</button>
+        </header>
+
+        <div class="painel-bloco">
+            <h4>Temas prontos</h4>
+            <div class="temas" id="temas"></div>
+        </div>
+
+        <div class="painel-bloco">
+            <h4>Cores</h4>
+            <label class="campo-cor">Dourado dos ornamentos <input type="color" data-cor="--ouro"></label>
+            <label class="campo-cor">Fundo escuro <input type="color" data-cor="--fundo-escuro"></label>
+            <label class="campo-cor">Fundo médio <input type="color" data-cor="--fundo-medio"></label>
+            <label class="campo-cor">Cor de destaque <input type="color" data-cor="--destaque"></label>
+            <label class="campo-cor">Cor do texto <input type="color" data-cor="--texto"></label>
+        </div>
+
+        <div class="painel-bloco">
+            <h4>Imagens de fundo</h4>
+
+            <div class="campo-fundo">
+                <span>Fundo do título</span>
+                <div class="linha-botoes">
+                    <label class="botao-pequeno">Escolher<input type="file" accept="image/*" data-fundo="topo" hidden></label>
+                    <button class="botao-pequeno secundario" data-remover-fundo="topo">Remover</button>
+                </div>
+                <label class="campo-faixa">Visibilidade <input type="range" min="0" max="100" data-opacidade="topo"></label>
+            </div>
+
+            <div class="campo-fundo">
+                <span>Fundo da página</span>
+                <div class="linha-botoes">
+                    <label class="botao-pequeno">Escolher<input type="file" accept="image/*" data-fundo="pagina" hidden></label>
+                    <button class="botao-pequeno secundario" data-remover-fundo="pagina">Remover</button>
+                </div>
+                <label class="campo-faixa">Visibilidade <input type="range" min="0" max="100" data-opacidade="pagina"></label>
+            </div>
+        </div>
+
+        <div class="painel-bloco">
+            <h4>Imagens do site</h4>
+            <label class="interruptor">
+                <input type="checkbox" id="modo-edicao">
+                <span class="trilho"></span>
+                Modo edição: clique em qualquer imagem para trocá-la
+            </label>
+        </div>
+
+        <div class="painel-bloco">
+            <h4>Efeitos</h4>
+            <label class="interruptor">
+                <input type="checkbox" id="opcao-particulas" checked>
+                <span class="trilho"></span>
+                Faíscas douradas
+            </label>
+            <label class="interruptor">
+                <input type="checkbox" id="opcao-animacoes" checked>
+                <span class="trilho"></span>
+                Animações
+            </label>
+        </div>
+
+        <button class="botao-dourado largo" id="resetar">Restaurar padrão</button>
+    </aside>
+
+    <input type="file" id="input-imagem" accept="image/*" hidden>
+
+
+    <!-- =====================================================
+         MODAL DOS FLASHCARDS
+    ====================================================== -->
+    <div class="modal" id="modal-personagem" role="dialog" aria-modal="true" aria-labelledby="modal-nome" aria-hidden="true">
+        <div class="modal-fundo" data-fechar></div>
+
+        <div class="modal-conteudo">
+            <button class="botao-fechar modal-fechar" id="modal-fechar" data-fechar aria-label="Fechar">×</button>
+
+            <header class="modal-topo">
+                <div class="modal-retrato" id="modal-retrato" data-simbolo="">
+                    <img src="" alt="">
+                </div>
+                <div>
+                    <p class="modal-filiacao" id="modal-filiacao"></p>
+                    <h3 class="modal-nome" id="modal-nome"></h3>
+                </div>
+            </header>
+
+            <div class="baralho" id="baralho"></div>
+
+            <div class="modal-controles">
+                <button class="botao-redondo" id="flash-anterior" aria-label="Card anterior">‹</button>
+                <button class="botao-redondo" id="flash-pausa" aria-label="Pausar">❚❚</button>
+                <span class="flash-contador" id="flash-contador">1 / 3</span>
+                <button class="botao-redondo" id="flash-proximo" aria-label="Próximo card">›</button>
+            </div>
+            <p class="modal-ajuda">Os cards avançam sozinhos após o tempo de leitura · Espaço pausa · ← → navegam</p>
+        </div>
+    </div>
+
+
+    <!-- =====================================================
+         LIGHTBOX DA GALERIA
+    ====================================================== -->
+    <div class="modal lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal-fundo" data-fechar></div>
+        <figure class="lightbox-conteudo">
+            <button class="botao-fechar modal-fechar" data-fechar aria-label="Fechar">×</button>
+            <img id="lightbox-img" src="" alt="">
+            <figcaption>
+                <h3 id="lightbox-titulo"></h3>
+                <p id="lightbox-texto"></p>
+            </figcaption>
+        </figure>
+    </div>
+
+    <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
